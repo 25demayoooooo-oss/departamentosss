@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolivia - Los 9 Departamentos</title>
+    <style>
+        :root {
+            --rojo: #C8102E;
+            --amarillo: #F4C300;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f8f9fa;
+            color: #333;
+        }
+        header {
+            background: linear-gradient(var(--rojo), #a00);
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+        }
+        h1 { font-size: 2.8rem; }
+        nav {
+            background: #222;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .menu {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+        .menu button {
+            padding: 12px 20px;
+            background: white;
+            color: var(--rojo);
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .menu button:hover {
+            background: var(--amarillo);
+            transform: scale(1.05);
+        }
+        .container {
+            max-width: 1300px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://source.unsplash.com/random/1600x700/?bolivia,andes');
+            background-size: cover;
+            color: white;
+            text-align: center;
+            padding: 100px 20px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: 0.4s;
+        }
+        .card:hover { transform: translateY(-12px); }
+        .card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+        .card-body {
+            padding: 20px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        .modal-content {
+            max-width: 1000px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        .modal-header {
+            background: var(--rojo);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .close {
+            font-size: 2.5rem;
+            cursor: pointer;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 25px;
+        }
+        footer {
+            text-align: center;
+            padding: 40px;
+            background: #222;
+            color: #ccc;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🇧🇴 BOLIVIA</h1>
+        <h2>Los 9 Departamentos</h2>
+    </header>
+
+    <nav>
+        <div class="menu" id="menu"></div>
+    </nav>
+
+    <div class="container">
+        <div class="hero">
+            <h2>Descubre la diversidad de Bolivia</h2>
+            <p style="font-size: 1.4rem;">Cultura, naturaleza, historia y tradiciones en cada rincón del país</p>
+        </div>
+
+        <h2 style="text-align:center; margin-bottom:30px; color:var(--rojo);">Selecciona un Departamento</h2>
+        <div class="grid" id="grid"></div>
+    </div>
+
+    <!-- Modal Detallado -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-titulo"></h2>
+                <span class="close" onclick="cerrarModal()">×</span>
+            </div>
+            <div id="modal-body" style="padding: 25px;"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Información educativa sobre los 9 departamentos de Bolivia • 2026</p>
+    </footer>
+
+    <script>
+        const departamentos = [
+            {
+                nombre: "La Paz",
+                capital: "La Paz",
+                poblacion: "2.800.000 hab.",
+                superficie: "133.985 km²",
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTsqkxxkv-oKc4QdlgxFDK1fBL3mvTLBZ66lQ&s",
+                descripcion: "Sede de gobierno y centro político del país.",
+                historia: "Fundada en 1548. Hogar de las culturas aimara y quechua.",
+                atractivos: "Lago Titicaca, Valle de la Luna, Teleférico, Mercado de las Brujas, Illimani.",
+                gastronomia: "Plato Paceño, Fricasé, Salteñas, Api con buñuelos."
+            },
+            {
+                nombre: "Santa Cruz",
+                capital: "Santa Cruz de la Sierra",
+                poblacion: "3.200.000 hab.",
+                superficie: "370.621 km²",
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQHuwn_Ofhe3bCh6Tnh6bCAyq9yZ6Jwll_frw&s",
+                descripcion: "El departamento más grande y dinámico de Bolivia.",
+                historia: "Fundada en 1561. Principal motor económico del país.",
+                atractivos: "Parque Noel Kempff, Chiquitanía, Cataratas del Surutó, Biocentro Güembe.",
+                gastronomia: "Cuñapé, Majadito, Sopa de Maní, Carne asada."
+            },
+            {
+                nombre: "Cochabamba",
+                capital: "Cochabamba",
+                poblacion: "1.900.000 hab.",
+                superficie: "55.631 km²",
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSp3GAckdPufnXc_EY1MtDr0OU8Vn2OtQoCrQ&s",
+                descripcion: "El valle eterno y granero de Bolivia.",
+                historia: "Centro agrícola e histórico importante desde la época colonial.",
+                atractivos: "Cristo de la Concordia, Parque Tunari, Incachaca, Laguna Alalay.",
+                gastronomia: "Pique Macho, Silpancho, Chicharrón, Sopa de Mani."
+            },
+            {
+                nombre: "Oruro",
+                capital: "Oruro",
+                poblacion: "600.000 hab.",
+                superficie: "53.588 km²",
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQiiB3q5P2NX4qlt38yYN746YmRDDn1bwcgA&s",
+                descripcion: "Capital del folklore boliviano.",
+                historia: "Importante centro minero desde la colonia.",
+                atractivos: "Carnaval de Oruro, Lagunas Coloradas, Santuario del Socavón.",
+                gastronomia: "Charquekan, Mondongo, Chairo."
+            },
+            {
+                nombre: "Potosí",
+                capital: "Potosí",
+                poblacion: "800.000 hab.",
+                superficie: "118.218 km²",
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQKjv2pGfjuE0RTseCQZ9AJyivmOaY3XQ1wLA&s",
+                descripcion: "La ciudad más alta del mundo.",
+                historia: "El Cerro Rico financió el imperio español.",
+                atractivos: "Cerro Rico, Casas Coloniales, Laguna Colorada, Uyuni.",
+                gastronomia: "K'jari, Sopas de trigo y quinua."
+            },
+            {
+                nombre: "Tarija",
+                capital: "Tarija",
+                poblacion: "580.000 hab.",
+                superficie: "37.623 km²",
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTKg71ZobJyAx6MlV7_0js9HF2tD0-A0gOrSQ&s",
+                descripcion: "La Andalucía de Bolivia.",
+                historia: "Región vitivinícola con fuerte influencia española.",
+                atractivos: "Valle de la Concepción, Cañón del Inca, Reservas naturales.",
+                gastronomia: "Asado de cordero, Vino tarijeño, Saice chapaco."
+            },
+            {
+                nombre: "Chuquisaca",
+                capital: "Sucre",
+                poblacion: "650.000 hab.",
+                superficie: "51.524 km²",
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJMKxubT_t2RxLqU1OzgBqgRDjWTAl2U2KZg&s",
+                descripcion: "Capital Constitucional y Ciudad Blanca.",
+                historia: "Cuna de la independencia boliviana.",
+                atractivos: "Casa de la Libertad, Plaza 25 de Mayo, Cal Orck'o.",
+                gastronomia: "Mondongo chuquisaqueño, Chorizo criollo."
+            },
+            {
+                nombre: "Beni",
+                capital: "Trinidad",
+                poblacion: "500.000 hab.",
+                superficie: "213.564 km²",
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5iobHJCAcsHiQpXcVT6uKD7SQ1BJoobHXBA&s",
+                descripcion: "La Amazonía Boliviana.",
+                historia: "Tierra de jesuitas y culturas indígenas.",
+                atractivos: "Isla del Sol (no, espera: Rurrenabaque, Moxos, Pantanal boliviano).",
+                gastronomia: "Pescado de río, Tacacá, Masaco."
+            },
+            {
+                nombre: "Pando",
+                capital: "Cobija",
+                poblacion: "180.000 hab.",
+                superficie: "63.827 km²",
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRAKghU2mv1KJ7hV5mss5NXZ1cSjtiBIEqFIQ&s",
+                descripcion: "El departamento más joven de Bolivia.",
+                historia: "Creado en 1976. Gran productor de castaña.",
+                atractivos: "Ríos, selva virgen y frontera con Brasil.",
+                gastronomia: "Castaña, pescado amazónico."
+            }
+        ];
+
+        // Generar menú
+        function generarMenu() {
+            const menu = document.getElementById('menu');
+            departamentos.forEach(dep => {
+                const btn = document.createElement('button');
+                btn.textContent = dep.nombre;
+                btn.onclick = () => mostrarDepartamento(dep.nombre);
+                menu.appendChild(btn);
+            });
+        }
+
+        // Generar tarjetas
+        function generarGrid() {
+            const grid = document.getElementById('grid');
+            departamentos.forEach(dep => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <img src="${dep.img}" alt="${dep.nombre}">
+                    <div class="card-body">
+                        <h3>${dep.nombre}</h3>
+                        <p><strong>Capital:</strong> ${dep.capital}</p>
+                        <p>${dep.descripcion}</p>
+                        <button onclick="mostrarDepartamento('${dep.nombre}')" 
+                                style="margin-top:15px; padding:10px 20px; background:var(--rojo); color:white; border:none; border-radius:8px; cursor:pointer;">
+                            Ver información completa →
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function mostrarDepartamento(nombre) {
+            const dep = departamentos.find(d => d.nombre === nombre);
+            if (!dep) return;
+
+            document.getElementById('modal-titulo').textContent = dep.nombre;
+
+            const body = document.getElementById('modal-body');
+            body.innerHTML = `
+                <img src="${dep.img}" style="width:100%; height:350px; object-fit:cover; border-radius:10px;">
+                <h3 style="margin:20px 0 10px 0;">${dep.descripcion}</h3>
+                
+                <div class="info-grid">
+                    <div><strong>Capital:</strong><br>${dep.capital}</div>
+                    <div><strong>Población:</strong><br>${dep.poblacion}</div>
+                    <div><strong>Superficie:</strong><br>${dep.superficie}</div>
+                </div>
+
+                <h3>Historia</h3>
+                <p>${dep.historia}</p>
+
+                <h3>Atractivos Turísticos</h3>
+                <p>${dep.atractivos}</p>
+
+                <h3>Gastronomía Típica</h3>
+                <p>${dep.gastronomia}</p>
+
+                <div style="text-align:center; margin-top:30px;">
+                    <button onclick="cerrarModal()" style="padding:12px 30px; font-size:1.1rem; background:#555; color:white; border:none; border-radius:8px;">
+                        Cerrar
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('modal').style.display = "block";
+        }
+
+        function cerrarModal() {
+            document.getElementById('modal').style.display = "none";
+        }
+
+        // Inicializar
+        window.onload = () => {
+            generarMenu();
+            generarGrid();
+        };
+    </script>
+</body>
+</html>
